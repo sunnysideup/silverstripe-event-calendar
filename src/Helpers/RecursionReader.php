@@ -14,6 +14,7 @@ class RecursionReader
     use Injectable;
 
     public const DAY_SECONDS = 86400;
+
     		// Seconds in a day
     public const WEEK_SECONDS = 604800;	// Seconds in a week
 

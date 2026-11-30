@@ -10,6 +10,7 @@
 
 namespace UncleCheese\EventCalendar\Pages;
 
+use DateTimezone;
 use DateTimeZone;
 use DateTime;
 use Carbon\Carbon;
@@ -723,7 +724,7 @@ class Calendar extends Page
     public function iCalDateToDateTime($date)
     {
         $dt = new DateTime($date);
-        $dt->setTimeZone(new \DateTimezone($this->config()->timezone));
+        $dt->setTimeZone(new DateTimezone($this->config()->timezone));
         return $dt;
     }
 
