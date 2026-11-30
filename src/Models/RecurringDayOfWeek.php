@@ -38,7 +38,7 @@ class RecurringDayOfWeek extends DataObject
      *
      * @return void
      */
-    private static function create_default_records()
+    private function create_default_records()
     {
         for ($i = 0; $i <= 6; $i++) {
             $record = self::create();
@@ -52,12 +52,12 @@ class RecurringDayOfWeek extends DataObject
         parent::requireDefaultRecords();
         $records = self::get();
         if (!$records->exists()) {
-            self::create_default_records();
+            $this->create_default_records();
         } elseif ($records->count() != 7) {
             foreach ($records as $record) {
                 $record->delete();
             }
-            self::create_default_records();
+            $this->create_default_records();
         }
     }
 

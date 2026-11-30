@@ -18,7 +18,7 @@ use PageController;
 
 class CalendarEventController extends PageController
 {
-    public function init()
+    protected function init()
     {
         parent::init();
         if (Calendar::config()->include_default_css) {
@@ -39,8 +39,7 @@ class CalendarEventController extends PageController
      */
     public function DateAndTime()
     {
-        return DataList::create($this->data()->getDateTimeClass())
-            ->filter("EventID", $this->ID)
+        return DataList::create($this->data()->getDateTimeClass())->filter(["EventID" => $this->ID])
             ->sort(["StartDate" => "ASC"]);
     }
 
@@ -49,8 +48,7 @@ class CalendarEventController extends PageController
      */
     public function UpcomingDates($limit = 3)
     {
-        return $this->DateAndTime()
-            ->filter("StartDate:GreaterThanOrEqual", Carbon::now()->toDateString())
+        return $this->DateAndTime()->filter(["StartDate:GreaterThanOrEqual" => Carbon::now()->toDateString()])
             ->limit($limit);
     }
 
@@ -90,8 +88,7 @@ class CalendarEventController extends PageController
         $cal = $this->Parent();
 
         if ($this->Recursion == 1) {
-            $datetimeObj = DataList::create($this->data()->getDateTimeClass())
-                ->filter('EventID', $this->ID)
+            $datetimeObj = DataList::create($this->data()->getDateTimeClass())->filter(['EventID' => $this->ID])
                 ->first();
             if (!$datetimeObj) {
                 return false;
@@ -100,8 +97,7 @@ class CalendarEventController extends PageController
             return $cal->getNextRecurringEvents($this->data(), $datetimeObj);
         }
 
-        return $this->DateAndTime()
-            ->exclude("StartDate", $date)
+        return $this->DateAndTime()->exclude(["StartDate" => $date])
             ->limit($cal->OtherDatesCount);
     }
 
@@ -110,8 +106,7 @@ class CalendarEventController extends PageController
      */
     public function getCurrentDate()
     {
-        $allDates = DataList::create($this->data()->getDateTimeClass())
-            ->filter("EventID", $this->ID)
+        $allDates = DataList::create($this->data()->getDateTimeClass())->filter(["EventID" => $this->ID])
             ->sort(["StartDate" => "ASC"]);
         $date = $this->getRequestedDate();
         if (!$date) {
@@ -128,6 +123,6 @@ class CalendarEventController extends PageController
             }
         }
 
-        return $allDates->filter("StartDate", $date)->first();
+        return $allDates->filter(["StartDate" => $date])->first();
     }
 }

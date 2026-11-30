@@ -13,7 +13,9 @@ class RecursionReader
 {
     use Injectable;
 
-    public const DAY_SECONDS = 86400;		// Seconds in a day
+    public const DAY_SECONDS = 86400;
+
+    		// Seconds in a day
     public const WEEK_SECONDS = 604800;	// Seconds in a week
 
     /**
@@ -80,8 +82,7 @@ class RecursionReader
         $this->eventClass = $cal->getEventClass();
         $relation = $cal->getDateToEventRelation();
 
-        if ($datetime = DataList::create($this->datetimeClass)
-            ->filter($relation, $event->ID)->first()
+        if ($datetime = DataList::create($this->datetimeClass)->filter([$relation => $event->ID])->first()
         ) {
             $ts = strtotime((string) $datetime->StartDate);
             $this->ts = $ts ?: null;

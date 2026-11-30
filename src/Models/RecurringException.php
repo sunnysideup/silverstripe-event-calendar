@@ -39,7 +39,7 @@ class RecurringException extends DataObject
     public function getCMSFields()
     {
         $fields = FieldList::create(
-            DateField::create('ExceptionDate', _t(__CLASS__.'.EXCEPTIONDATE', 'Exception date'))
+            DateField::create('ExceptionDate', _t(self::class.'.EXCEPTIONDATE', 'Exception date'))
         );
         $this->extend('updateCMSFields', $fields);
 
@@ -49,7 +49,7 @@ class RecurringException extends DataObject
     public function summaryFields()
     {
         return [
-            'FormattedExceptionDate' => _t(__CLASS__.'.EXCEPTIONDATE', 'Exception date')
+            'FormattedExceptionDate' => _t(self::class.'.EXCEPTIONDATE', 'Exception date')
         ];
     }
 

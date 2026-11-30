@@ -33,8 +33,8 @@ class ICSFeed extends DataObject
     public function getCMSFields()
     {
         $fields = FieldList::create(
-            TextField::create('Title', _t(__CLASS__.'.TITLEOFFEED', 'Title of feed')),
-            TextField::create('URL', _t(__CLASS__.'.URLLINK', 'URL'), 'https://')
+            TextField::create('Title', _t(self::class.'.TITLEOFFEED', 'Title of feed')),
+            TextField::create('URL', _t(self::class.'.URLLINK', 'URL'), 'https://')
         );
         $this->extend('updateCMSFields', $fields);
 
@@ -48,7 +48,7 @@ class ICSFeed extends DataObject
             $result->addFieldError(
                 'URL',
                 _t(
-                    __CLASS__ . '.INVALIDURL',
+                    self::class . '.INVALIDURL',
                     'Please enter a valid http(s) URL that points to a public website.'
                 )
             );
@@ -66,7 +66,7 @@ class ICSFeed extends DataObject
     public function summaryFields()
     {
         return [
-            'Title' => _t(__CLASS__.'.TITLE', 'Title')
+            'Title' => _t(self::class.'.TITLE', 'Title')
         ];
     }
 }

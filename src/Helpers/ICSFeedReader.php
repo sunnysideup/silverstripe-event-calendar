@@ -107,12 +107,12 @@ class ICSFeedReader
                 $ips[] = $record['ip'] ?? $record['ipv6'] ?? null;
             }
             $ips = array_filter($ips);
-            if (!$ips) {
+            if ($ips === []) {
                 $resolved = @gethostbynamel($host);
                 $ips = $resolved ?: [];
             }
         }
-        if (!$ips) {
+        if ($ips === []) {
             return false;
         }
         foreach ($ips as $ip) {

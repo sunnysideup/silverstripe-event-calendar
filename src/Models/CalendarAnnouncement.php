@@ -37,12 +37,12 @@ class CalendarAnnouncement extends CalendarDateTime
         $this->beforeUpdateCMSFields(function ($f) {
             $f->insertBefore(
                 'StartDate',
-                TextField::create('Title', _t(__CLASS__.'.TITLE', 'Title of announcement'))
+                TextField::create('Title', _t(self::class.'.TITLE', 'Title of announcement'))
             );
 
             $f->insertBefore(
                 'StartDate',
-                TextareaField::create('Content', _t(__CLASS__.'.CONTENT', 'Announcement content'))
+                TextareaField::create('Content', _t(self::class.'.CONTENT', 'Announcement content'))
             );
         });
 
@@ -52,7 +52,7 @@ class CalendarAnnouncement extends CalendarDateTime
     public function summaryFields()
     {
         return [
-            'Title' => _t(__CLASS__.'.TITLE', 'Title of announcement'),
+            'Title' => _t(self::class.'.TITLE', 'Title of announcement'),
             'FormattedStartDate' => _t(Calendar::class.'.STARTDATE', 'Start date'),
             'FormattedEndDate' => _t(Calendar::class.'.ENDDATE', 'End date'),
             'FormattedStartTime' => _t(Calendar::class.'.STARTTIME', 'Start time'),

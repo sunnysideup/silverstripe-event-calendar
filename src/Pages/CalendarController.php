@@ -82,11 +82,11 @@ class CalendarController extends PageController
      */
     protected $eventsPerPageOverride;
 
-    public function init()
+    protected function init()
     {
         parent::init();
         if (Calendar::config()->include_rss_link) {
-            RSSFeed::linkToFeed($this->Link() . "rss", $this->RSSTitle ? $this->RSSTitle : $this->Title);
+            RSSFeed::linkToFeed($this->Link() . "rss", $this->RSSTitle ?: $this->Title);
         }
         if (Calendar::config()->include_default_css) {
             Requirements::css('sunnysideup/silverstripe-event-calendar:client/dist/css/calendar.css');
@@ -178,12 +178,10 @@ class CalendarController extends PageController
     {
         $this->setDefaultView();
         $events = $this->getEvents();
-        $rssTitle = $this->RSSTitle
-            ? $this->RSSTitle
-            : sprintf(
-                _t(Calendar::class.'.UPCOMINGEVENTSFOR', "Upcoming Events for %s"),
-                $this->Title
-            );
+        $rssTitle = $this->RSSTitle ?: sprintf(
+            _t(Calendar::class.'.UPCOMINGEVENTSFOR', "Upcoming Events for %s"),
+            $this->Title
+        );
         $rss = RSSFeed::create($events, $this->Link(), $rssTitle, "", "RSSItemTitle", "RSSItemDescription");
         return $rss->outputToBrowser();
     }
@@ -393,8 +391,7 @@ class CalendarController extends PageController
             $url = '';
         } else {
             if ($announcement) {
-                $event = DataObject::get($calendar->getAnnouncementClass())
-                    ->filter('CalendarID', $calendar->ID)
+                $event = DataObject::get($calendar->getAnnouncementClass())->filter(['CalendarID' => $calendar->ID])
                     ->byID((int) $id);
             } else {
                 $event = DataObject::get($calendar->getEventClass())->byID((int) $id);
@@ -713,7 +710,7 @@ class CalendarController extends PageController
     {
         try {
             $request = $this->getRequest();
-        } catch (Error $e) {
+        } catch (Error) {
             $request = Director::currentRequest() ?: HTTPRequest::create('GET', '/');
         }
         $this->parseURL($request);
@@ -727,7 +724,7 @@ class CalendarController extends PageController
                 $y = DropdownField::create('Year', '', array_combine($yearRange, $yearRange))
             ),
             FieldList::create(
-                FormAction::create('doMonthJump', _t(__CLASS__.'.JUMP', 'Go'))
+                FormAction::create('doMonthJump', _t(self::class.'.JUMP', 'Go'))
             )
         );
 

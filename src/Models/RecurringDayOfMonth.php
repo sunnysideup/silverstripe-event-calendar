@@ -28,7 +28,7 @@ class RecurringDayOfMonth extends DataObject
     
     private static $default_sort = "Value ASC";
     
-    private static function create_default_records()
+    private function create_default_records()
     {
         for ($i = 1; $i <= 31; $i++) {
             $record = self::create();
@@ -42,12 +42,12 @@ class RecurringDayOfMonth extends DataObject
         parent::requireDefaultRecords();
         $records = self::get();
         if (!$records->exists()) {
-            self::create_default_records();
+            $this->create_default_records();
         } elseif ($records->count() != 31) {
             foreach ($records as $record) {
                 $record->delete();
             }
-            self::create_default_records();
+            $this->create_default_records();
         }
     }
 

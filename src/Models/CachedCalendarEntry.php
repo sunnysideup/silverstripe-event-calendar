@@ -10,6 +10,7 @@
 
 namespace UncleCheese\EventCalendar\Models;
 
+use SilverStripe\ORM\DataList;
 use UncleCheese\EventCalendar\Models\CalendarAnnouncement;
 use UncleCheese\EventCalendar\Models\CalendarDateTime;
 use UncleCheese\EventCalendar\Pages\CalendarEvent;
@@ -65,15 +66,14 @@ class CachedCalendarEntry extends DataObject
     }
 
     /**
-     * @return \SilverStripe\ORM\DataList|false
+     * @return DataList|false
      */
     public function OtherDates()
     {
         if ($this->Announcement) {
             return false;
         }
-        return self::get()
-            ->filter('EventID', $this->EventID)
+        return self::get()->filter(['EventID' => $this->EventID])
             ->exclude(
                 [
                     'StartDate' => $this->StartDate

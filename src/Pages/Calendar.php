@@ -10,6 +10,9 @@
 
 namespace UncleCheese\EventCalendar\Pages;
 
+use DateTimezone;
+use DateTimeZone;
+use DateTime;
 use Carbon\Carbon;
 use ICal\ICal;
 use Throwable;
@@ -78,9 +81,9 @@ class Calendar extends Page
         'DefaultView'			=> 'upcoming'
     ];
 
-    private static $icon = "sunnysideup/silverstripe-event-calendar:client/dist/images/calendar-file.gif";
+    private static $cms_icon = "sunnysideup/silverstripe-event-calendar:client/dist/images/calendar-file.gif";
 
-    private static $description = "A collection of calendar events";
+    private static $class_description = "A collection of calendar events";
 
     /**
      * @var int
@@ -165,10 +168,15 @@ class Calendar extends Page
     private static $max_recurrence_lookahead_days = 3650;
 
     protected $eventClass_cache;
+
     protected $announcementClass_cache;
+
     protected $datetimeClass_cache;
+
     protected $dateToEventRelation_cache;
+
     protected $announcementToCalendarRelation_cache;
+
     protected $eventList_cache;
 
     /**
@@ -192,30 +200,30 @@ class Calendar extends Page
         $this->beforeUpdateCMSFields(function ($f) {
             Requirements::javascript('sunnysideup/silverstripe-event-calendar:client/dist/js/calendar_cms.js');
 
-            $configuration = _t(__CLASS__.'.CONFIGURATION', 'Configuration');
+            $configuration = _t(self::class.'.CONFIGURATION', 'Configuration');
             $f->addFieldsToTab(
                 "Root.$configuration",
                 [
                     DropdownField::create(
                         'DefaultView',
-                        _t(__CLASS__.'.DEFAULTVIEW', 'Default view'),
+                        _t(self::class.'.DEFAULTVIEW', 'Default view'),
                         [
-                            'upcoming' => _t(__CLASS__.'.UPCOMINGVIEW', "Show a list of upcoming events."),
-                            'month' => _t(__CLASS__.'.MONTHVIEW', "Show this month's events."),
-                            'week' => _t(__CLASS__.'.WEEKVIEW', "Show this week's events. If none, fall back on this month's"),
-                            'today' => _t(__CLASS__.'.TODAYVIEW', "Show today's events. If none, fall back on this week's events"),
-                            'weekend' => _t(__CLASS__.'.WEEKENDVIEW', "Show this weekend's events.")
+                            'upcoming' => _t(self::class.'.UPCOMINGVIEW', "Show a list of upcoming events."),
+                            'month' => _t(self::class.'.MONTHVIEW', "Show this month's events."),
+                            'week' => _t(self::class.'.WEEKVIEW', "Show this week's events. If none, fall back on this month's"),
+                            'today' => _t(self::class.'.TODAYVIEW', "Show today's events. If none, fall back on this week's events"),
+                            'weekend' => _t(self::class.'.WEEKENDVIEW', "Show this weekend's events.")
                         ]
                     )->addExtraClass('defaultView'),
-                    NumericField::create('DefaultFutureMonths', _t(__CLASS__.'.DEFAULTFUTUREMONTHS', 'Number maximum number of future months to show in default view'))->addExtraClass('defaultFutureMonths'),
-                    NumericField::create('EventsPerPage', _t(__CLASS__.'.EVENTSPERPAGE', 'Events per page')),
-                    TextField::create('DefaultDateHeader', _t(__CLASS__.'.DEFAULTDATEHEADER', 'Default date header (displays when no date range has been selected)')),
-                    NumericField::create('OtherDatesCount', _t(__CLASS__.'.NUMBERFUTUREDATES', 'Number of future dates to show for repeating events'))
+                    NumericField::create('DefaultFutureMonths', _t(self::class.'.DEFAULTFUTUREMONTHS', 'Number maximum number of future months to show in default view'))->addExtraClass('defaultFutureMonths'),
+                    NumericField::create('EventsPerPage', _t(self::class.'.EVENTSPERPAGE', 'Events per page')),
+                    TextField::create('DefaultDateHeader', _t(self::class.'.DEFAULTDATEHEADER', 'Default date header (displays when no date range has been selected)')),
+                    NumericField::create('OtherDatesCount', _t(self::class.'.NUMBERFUTUREDATES', 'Number of future dates to show for repeating events'))
                 ]
             );
 
             // Announcements
-            $announcements = _t(__CLASS__.'.Announcements', 'Announcements');
+            $announcements = _t(self::class.'.Announcements', 'Announcements');
             $f->addFieldToTab(
                 "Root.$announcements",
                 GridField::create(
@@ -224,12 +232,12 @@ class Calendar extends Page
                     $this->Announcements(),
                     GridFieldConfig_RecordEditor::create()
                 )->setDescription(
-                    _t(__CLASS__.'.ANNOUNCEMENTDESCRIPTION', 'Announcements are simple entries you can add to your calendar that do not have detail pages, e.g. "Office closed"')
+                    _t(self::class.'.ANNOUNCEMENTDESCRIPTION', 'Announcements are simple entries you can add to your calendar that do not have detail pages, e.g. "Office closed"')
                 )
             );
 
             // Feeds
-            $feeds = _t(__CLASS__.'.FEEDS', 'Feeds');
+            $feeds = _t(self::class.'.FEEDS', 'Feeds');
             $f->addFieldToTab(
                 "Root.$feeds",
                 GridField::create(
@@ -238,24 +246,24 @@ class Calendar extends Page
                     $this->Feeds(),
                     GridFieldConfig_RecordEditor::create()
                 )->setDescription(
-                    _t(__CLASS__.'.ICSFEEDDESCRIPTION', 'Add ICS feeds to your calendar to include events from external sources')
+                    _t(self::class.'.ICSFEEDDESCRIPTION', 'Add ICS feeds to your calendar to include events from external sources')
                 )
             );
 
-            $otherCals = self::get()->exclude("ID", $this->ID);
+            $otherCals = self::get()->exclude(["ID" => $this->ID]);
             if ($otherCals->exists()) {
                 $f->addFieldToTab(
                     "Root.$feeds",
                     CheckboxSetField::create(
                         'NestedCalendars',
-                        _t(__CLASS__.'.NESTEDCALENDARS', 'Include events from these calendars'),
+                        _t(self::class.'.NESTEDCALENDARS', 'Include events from these calendars'),
                         $otherCals->map('ID', 'Link')
                     )
                 );
             }
             $f->addFieldToTab(
                 "Root.Main",
-                TextField::create('RSSTitle', _t(__CLASS__.'.RSSTITLE', 'Title of RSS feed')),
+                TextField::create('RSSTitle', _t(self::class.'.RSSTITLE', 'Title of RSS feed')),
                 'Content'
             );
             $f->addFieldToTab(
@@ -350,15 +358,14 @@ class Calendar extends Page
      */
     public function getCachedEventList($start, $end, $filter = null, $limit = null)
     {
-        $list = CachedCalendarEntry::get()
-            ->filter("CachedCalendarID", $this->ID);
+        $list = CachedCalendarEntry::get()->filter(["CachedCalendarID" => $this->ID]);
         $start = self::cleanDate($start);
         $end = self::cleanDate($end);
         if ($end) {
-            $list = $list->filter("StartDate:LessThanOrEqual", $end);
+            $list = $list->filter(["StartDate:LessThanOrEqual" => $end]);
         }
         if ($start) {
-            $list = $list->filter("EndDate:GreaterThanOrEqual", $start);
+            $list = $list->filter(["EndDate:GreaterThanOrEqual" => $start]);
         }
 
         return $list
@@ -407,10 +414,10 @@ class Calendar extends Page
             $announcements = DataList::create($this->getAnnouncementClass())
                 ->filter(['CalendarID' => $calendar->ID]);
             if ($start) {
-                $announcements = $announcements->filter('StartDate:GreaterThanOrEqual', $start);
+                $announcements = $announcements->filter(['StartDate:GreaterThanOrEqual' => $start]);
             }
             if ($end) {
-                $announcements = $announcements->filter('EndDate:LessThanOrEqual', $end);
+                $announcements = $announcements->filter(['EndDate:LessThanOrEqual' => $end]);
             }
             if ($announcementFilter) {
                 $announcements = $announcements->where($announcementFilter);
@@ -600,7 +607,7 @@ class Calendar extends Page
                     : false;
                 $recurrenceAdded = 0;
                 while ($dateCounter <= $rangeEnd) {
-                    if ($maxListed && $recurrenceAdded == $maxListed) {
+                    if ($maxListed && $recurrenceAdded === $maxListed) {
                         break;
                     }
                     // check the end date
@@ -659,7 +666,7 @@ class Calendar extends Page
         $startDate = self::cleanDate($startDate) ?: Carbon::now()->toDateString();
         // single day views don't pass end dates
         $endDate = self::cleanDate($endDate) ?: $startDate;
-        $timezone = new \DateTimeZone($this->config()->timezone);
+        $timezone = new DateTimeZone($this->config()->timezone);
         $reader = ICSFeedReader::create();
 
         foreach ($feeds as $feed) {
@@ -671,16 +678,16 @@ class Calendar extends Page
                 $feedreader = new ICal(false, ['defaultTimeZone' => $timezone->getName()]);
                 $feedreader->initString($body);
                 $icalEvents = $feedreader->eventsFromRange($startDate . ' 00:00:00', $endDate . ' 23:59:59');
-            } catch (Throwable $e) {
+            } catch (Throwable) {
                 continue;
             }
             foreach ($icalEvents as $event) {
                 if (empty($event->dtstart_array[2])) {
                     continue;
                 }
-                $startdatetime = (new \DateTime('@' . $event->dtstart_array[2]))->setTimezone($timezone);
+                $startdatetime = (new DateTime('@' . $event->dtstart_array[2]))->setTimezone($timezone);
                 $enddatetime = !empty($event->dtend_array[2])
-                    ? (new \DateTime('@' . $event->dtend_array[2]))->setTimezone($timezone)
+                    ? (new DateTime('@' . $event->dtend_array[2]))->setTimezone($timezone)
                     : clone $startdatetime;
 
                 // all day events end at the start of the next day
@@ -712,12 +719,12 @@ class Calendar extends Page
     }
 
     /**
-     * @return \DateTime
+     * @return DateTime
      */
     public function iCalDateToDateTime($date)
     {
-        $dt = new \DateTime($date);
-        $dt->setTimeZone(new \DateTimezone($this->config()->timezone));
+        $dt = new DateTime($date);
+        $dt->setTimeZone(new DateTimezone($this->config()->timezone));
         return $dt;
     }
 
@@ -774,7 +781,7 @@ class Calendar extends Page
      */
     public function RecentEvents($limit = null, $filter = null)
     {
-        $l = ($limit === null) ? $this->config()->recent_events_default_limit : $limit;
+        $l = $limit ?? $this->config()->recent_events_default_limit;
         $events = $this->getEventList(
             Carbon::now()->subMonths($this->DefaultFutureMonths)->toDateString(),
             Carbon::yesterday()->toDateString(),
