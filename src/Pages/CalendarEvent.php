@@ -37,7 +37,9 @@ use \Page;
 class CalendarEvent extends Page
 {
     const RECUR_INTERVAL_DAILY = 1;
+
     const RECUR_INTERVAL_WEEKLY = 2;
+
     const RECUR_INTERVAL_MONTHLY = 3;
 
     private static $table_name = 'UncleCheese_CalendarEvent';
@@ -66,6 +68,7 @@ class CalendarEvent extends Page
     private static $owns = [
         'EventImage',
     ];
+
     private static $has_many = [
         'DateTimes'		=> CalendarDateTime::class,
         'Exceptions'	=> RecurringException::class
@@ -77,9 +80,9 @@ class CalendarEvent extends Page
         'RecurringDaysOfMonth'	=> RecurringDayOfMonth::class
     ];
 
-    private static $icon = "sunnysideup/silverstripe-event-calendar:client/dist/images/event-file.gif";
+    private static $cms_icon = "sunnysideup/silverstripe-event-calendar:client/dist/images/event-file.gif";
 
-    private static $description = "An individual event entry";
+    private static $class_description = "An individual event entry";
 
     private static $datetime_class = CalendarDateTime::class;
 
@@ -127,8 +130,8 @@ class CalendarEvent extends Page
                 'Content'
             );
 
-            $dt = _t(__CLASS__.'.DATESANDTIMES', 'Dates and Times');
-            $recursion = _t(__CLASS__.'.RECURSION', 'Recursion');
+            $dt = _t(self::class.'.DATESANDTIMES', 'Dates and Times');
+            $recursion = _t(self::class.'.RECURSION', 'Recursion');
 
             $f->addFieldToTab(
                 "Root.$dt",
@@ -140,28 +143,28 @@ class CalendarEvent extends Page
                 )
             );
 
-            $f->addFieldsToTab("Root.$recursion", array(
-                CheckboxField::create('Recursion', _t(__CLASS__.'.REPEATEVENT', 'Repeat this event'))->addExtraClass('recursion'),
+            $f->addFieldsToTab("Root.$recursion", [
+                CheckboxField::create('Recursion', _t(self::class.'.REPEATEVENT', 'Repeat this event'))->addExtraClass('recursion'),
                 OptionsetField::create(
                     'CustomRecursionType',
-                    _t(__CLASS__.'.DESCRIBEINTERVAL', 'Describe the interval at which this event recurs.'),
+                    _t(self::class.'.DESCRIBEINTERVAL', 'Describe the interval at which this event recurs.'),
                     [
-                        self::RECUR_INTERVAL_DAILY => _t(__CLASS__.'.DAILY', 'Daily'),
-                        self::RECUR_INTERVAL_WEEKLY => _t(__CLASS__.'.WEEKLY', 'Weekly'),
-                        self::RECUR_INTERVAL_MONTHLY => _t(__CLASS__.'.MONTHLY', 'Monthly')
+                        self::RECUR_INTERVAL_DAILY => _t(self::class.'.DAILY', 'Daily'),
+                        self::RECUR_INTERVAL_WEEKLY => _t(self::class.'.WEEKLY', 'Weekly'),
+                        self::RECUR_INTERVAL_MONTHLY => _t(self::class.'.MONTHLY', 'Monthly')
                     ]
                 )->setHasEmptyDefault(true)
-            ));
+            ]);
 
             $f->addFieldToTab(
                 "Root.$recursion",
                 FieldGroup::create(
                     DropdownField::create(
                         'DailyInterval',
-                        _t(__CLASS__.'.EVERY', 'Every'),
+                        _t(self::class.'.EVERY', 'Every'),
                         array_combine(range(1, 10), range(1, 10))
                     ),
-                    LabelField::create("days", _t(__CLASS__.'.DAYS', ' day(s)'))
+                    LabelField::create("days", _t(self::class.'.DAYS', ' day(s)'))
                 )->addExtraClass('dailyinterval')
             );
 
@@ -170,10 +173,10 @@ class CalendarEvent extends Page
                 FieldGroup::create(
                     DropdownField::create(
                         'WeeklyInterval',
-                        _t(__CLASS__.'.EVERY', 'Every'),
+                        _t(self::class.'.EVERY', 'Every'),
                         array_combine(range(1, 10), range(1, 10))
                     ),
-                    LabelField::create("weeks", _t(__CLASS__.'.WEEKS', ' weeks'))
+                    LabelField::create("weeks", _t(self::class.'.WEEKS', ' weeks'))
                 )->addExtraClass('weeklyinterval')
             );
 
@@ -181,7 +184,7 @@ class CalendarEvent extends Page
                 "Root.$recursion",
                 ListboxField::create(
                     'RecurringDaysOfWeek',
-                    _t(__CLASS__.'.ONFOLLOWINGDAYS', 'On the following day(s)...'),
+                    _t(self::class.'.ONFOLLOWINGDAYS', 'On the following day(s)...'),
                     RecurringDayOfWeek::get()->map("ID", "Title")->toArray()
                 )
             );
@@ -191,10 +194,10 @@ class CalendarEvent extends Page
                 FieldGroup::create(
                     DropdownField::create(
                         'MonthlyInterval',
-                        _t(__CLASS__.'.EVERY', 'Every'),
+                        _t(self::class.'.EVERY', 'Every'),
                         array_combine(range(1, 10), range(1, 10))
                     ),
-                    LabelField::create("months", _t(__CLASS__.'.MONTHS', ' month(s)'))
+                    LabelField::create("months", _t(self::class.'.MONTHS', ' month(s)'))
                 )->addExtraClass('monthlyinterval')
             );
 
@@ -204,7 +207,7 @@ class CalendarEvent extends Page
                     OptionsetField::create(
                         'MonthlyRecursionType1',
                         '',
-                        ['1' => _t(__CLASS__.'.ONTHESEDATES', 'On these date(s)...')]
+                        ['1' => _t(self::class.'.ONTHESEDATES', 'On these date(s)...')]
                     )->setHasEmptyDefault(true),
                     ListboxField::create(
                         'RecurringDaysOfMonth',
@@ -214,7 +217,7 @@ class CalendarEvent extends Page
                     OptionsetField::create(
                         'MonthlyRecursionType2',
                         '',
-                        ['1' => _t(__CLASS__.'.ONTHE', 'On the...')]
+                        ['1' => _t(self::class.'.ONTHE', 'On the...')]
                     )->setHasEmptyDefault(true)
                 ]
             );
@@ -223,25 +226,25 @@ class CalendarEvent extends Page
                 "Root.$recursion",
                 FieldGroup::create(
                     DropdownField::create('MonthlyIndex', '', [
-                        '1' => _t(__CLASS__.'.FIRST', 'First'),
-                        '2' => _t(__CLASS__.'.SECOND', 'Second'),
-                        '3' => _t(__CLASS__.'.THIRD', 'Third'),
-                        '4' => _t(__CLASS__.'.FOURTH', 'Fourth'),
-                        '5' => _t(__CLASS__.'.LAST', 'Last')
+                        '1' => _t(self::class.'.FIRST', 'First'),
+                        '2' => _t(self::class.'.SECOND', 'Second'),
+                        '3' => _t(self::class.'.THIRD', 'Third'),
+                        '4' => _t(self::class.'.FOURTH', 'Fourth'),
+                        '5' => _t(self::class.'.LAST', 'Last')
                     ])->setHasEmptyDefault(true),
                     DropdownField::create(
                         'MonthlyDayOfWeek',
                         '',
                         RecurringDayOfWeek::get()->map('Value', 'Title')->toArray()
                     )->setHasEmptyDefault(true),
-                    LabelField::create("ofthemonth", _t(__CLASS__.'.OFTHEMONTH', " of the month."))
+                    LabelField::create("ofthemonth", _t(self::class.'.OFTHEMONTH', " of the month."))
                 )->addExtraClass('monthlyindex')
             );
             $f->addFieldToTab(
                 "Root.$recursion",
                 GridField::create(
                     'Exceptions',
-                    _t(__CLASS__.'.ANYEXCEPTIONS', 'Any exceptions to this pattern? Add the dates below.'),
+                    _t(self::class.'.ANYEXCEPTIONS', 'Any exceptions to this pattern? Add the dates below.'),
                     $this->Exceptions(),
                     GridFieldConfig_RecordEditor::create()
                 )

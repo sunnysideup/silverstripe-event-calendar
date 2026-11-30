@@ -37,15 +37,6 @@ class ICSWriter
     use Injectable;
 
     /**
-     * @var Calendar
-     */
-    private $calendar;
-
-    private $host;
-    private $prodid;
-    private $limit;
-
-    /**
      * @var array
      */
     private $lines = [];
@@ -61,12 +52,8 @@ class ICSWriter
      *
      * @author Alex Hayes <alex.hayes@dimension27.com>
      */
-    public function __construct(Calendar $calendar, $host, $prodid = null, $limit = 100)
+    public function __construct(private Calendar $calendar, private $host, private $prodid = null, private $limit = 100)
     {
-        $this->calendar = $calendar;
-        $this->host = $host;
-        $this->prodid = $prodid;
-        $this->limit = $limit;
     }
 
     /**

@@ -2,12 +2,10 @@
 
 namespace UncleCheese\EventCalendar\Helpers;
 
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use DateTime;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
-use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
 use UncleCheese\EventCalendar\Models\CalendarDateTime;
 use UncleCheese\EventCalendar\Pages\Calendar;
@@ -19,11 +17,17 @@ class CalendarUtil
 
 
     public const ONE_DAY = "OneDay";
+
     public const SAME_MONTH_SAME_YEAR = "SameMonthSameYear";
+
     public const DIFF_MONTH_SAME_YEAR = "DiffMonthSameYear";
+
     public const DIFF_MONTH_DIFF_YEAR = "DiffMonthDiffYear";
+
     public const ONE_DAY_HEADER = "OneDayHeader";
+
     public const MONTH_HEADER = "MonthHeader";
+
     public const YEAR_HEADER = "YearHeader";
 
     /**
@@ -45,6 +49,7 @@ class CalendarUtil
     private static $start_end_separator = '—';
 
     protected static $cache_format_character_replacements = [];
+
     /**
      * @return array
      */
@@ -157,8 +162,8 @@ class CalendarUtil
         } else {
             $endYear = date("Y", $end);
             $endMonth = date("m", $end);
-            if ($startYear == $endYear) {
-                $key = ($startMonth == $endMonth) ? self::SAME_MONTH_SAME_YEAR : self::DIFF_MONTH_SAME_YEAR;
+            if ($startYear === $endYear) {
+                $key = ($startMonth === $endMonth) ? self::SAME_MONTH_SAME_YEAR : self::DIFF_MONTH_SAME_YEAR;
             } else {
                 $key = self::DIFF_MONTH_DIFF_YEAR;
             }
@@ -233,7 +238,7 @@ class CalendarUtil
         if ($dateFormat = CalendarDateTime::config()->date_format_override) {
             return $dateFormat;
         }
-        return _t(__CLASS__.'.DATEFORMAT', 'mdy');
+        return _t(self::class.'.DATEFORMAT', 'mdy');
     }
 
     /**
@@ -244,7 +249,7 @@ class CalendarUtil
         if ($timeFormat = CalendarDateTime::config()->time_format_override) {
             return $timeFormat;
         }
-        return _t(__CLASS__.'.TIMEFORMAT', '24');
+        return _t(self::class.'.TIMEFORMAT', '24');
     }
 
     /**
@@ -252,13 +257,13 @@ class CalendarUtil
      */
     public static function get_first_day_of_week()
     {
-        $result = strtolower(_t(__CLASS__.'.FIRSTDAYOFWEEK', 'monday'));
-        return ($result == "monday") ? CarbonInterface::MONDAY : CarbonInterface::SUNDAY;
+        $result = strtolower(_t(self::class.'.FIRSTDAYOFWEEK', 'monday'));
+        return ($result === "monday") ? CarbonInterface::MONDAY : CarbonInterface::SUNDAY;
     }
 
     public static function date_sort(&$data)
     {
-        uasort($data, [self::class, "date_sort_callback"]);
+        uasort($data, self::date_sort_callback(...));
     }
 
     /**
@@ -269,11 +274,13 @@ class CalendarUtil
         if ($a->StartDate == $b->StartDate) {
             if ($a->StartTime == $b->StartTime) {
                 return 0;
-            } elseif (strtotime((string) $a->StartTime) > strtotime((string) $b->StartTime)) {
+            }
+            if (strtotime((string) $a->StartTime) > strtotime((string) $b->StartTime)) {
                 return 1;
             }
             return -1;
-        } elseif (strtotime((string) $a->StartDate) > strtotime((string) $b->StartDate)) {
+        }
+        if (strtotime((string) $a->StartDate) > strtotime((string) $b->StartDate)) {
             return 1;
         }
         return -1;

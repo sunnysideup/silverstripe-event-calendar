@@ -10,6 +10,9 @@
 
 namespace UncleCheese\EventCalendar\Models;
 
+use DateTime;
+use DateInterval;
+use SilverStripe\ORM\DataList;
 use Carbon\Carbon;
 use SilverStripe\Control\Controller;
 use SilverStripe\Forms\DateField;
@@ -73,11 +76,11 @@ class CalendarDateTime extends DataObject
     public function getCMSFields()
     {
         $fields = FieldList::create(
-            DateField::create('StartDate', _t(__CLASS__.'.STARTDATE', 'Start date')),
-            DateField::create('EndDate', _t(__CLASS__.'.ENDDATE', 'End date')),
-            TimeField::create('StartTime', _t(__CLASS__.'.STARTTIME', 'Start time')),
-            TimeField::create('EndTime', _t(__CLASS__.'.ENDTIME', 'End time')),
-            CheckboxField::create('AllDay', _t(__CLASS__.'.ALLDAY', 'This event lasts all day'))
+            DateField::create('StartDate', _t(self::class.'.STARTDATE', 'Start date')),
+            DateField::create('EndDate', _t(self::class.'.ENDDATE', 'End date')),
+            TimeField::create('StartTime', _t(self::class.'.STARTTIME', 'Start time')),
+            TimeField::create('EndTime', _t(self::class.'.ENDTIME', 'End time')),
+            CheckboxField::create('AllDay', _t(self::class.'.ALLDAY', 'This event lasts all day'))
         );
 
         $this->extend('updateCMSFields', $fields);
@@ -88,11 +91,11 @@ class CalendarDateTime extends DataObject
     public function summaryFields()
     {
         return [
-            'FormattedStartDate' => _t(__CLASS__.'.STARTDATE', 'Start date'),
-            'FormattedEndDate' => _t(__CLASS__.'.ENDDATE', 'End date'),
-            'FormattedStartTime' => _t(__CLASS__.'.STARTTIME', 'Start time'),
-            'FormattedEndTime' => _t(__CLASS__.'.ENDTIME', 'End time'),
-            'FormattedAllDay' => _t(__CLASS__.'.ALLDAY', 'All day'),
+            'FormattedStartDate' => _t(self::class.'.STARTDATE', 'Start date'),
+            'FormattedEndDate' => _t(self::class.'.ENDDATE', 'End date'),
+            'FormattedStartTime' => _t(self::class.'.STARTTIME', 'Start time'),
+            'FormattedEndTime' => _t(self::class.'.ENDTIME', 'End time'),
+            'FormattedAllDay' => _t(self::class.'.ALLDAY', 'All day'),
         ];
     }
 
@@ -110,7 +113,7 @@ class CalendarDateTime extends DataObject
     public function getDateRange()
     {
         [$startDate, $endDate] = CalendarUtil::get_date_string($this->StartDate, $this->EndDate);
-        $templateName = __CLASS__ .'\DateRange';
+        $templateName = self::class .'\DateRange';
         return $this->customise(
             [
                 'StartDate'	=> $startDate,
@@ -140,7 +143,7 @@ class CalendarDateTime extends DataObject
     }
 
     /**
-     * @return bool|\SilverStripe\ORM\DataList
+     * @return bool|DataList
      */
     public function getOtherDates()
     {
@@ -182,7 +185,7 @@ class CalendarDateTime extends DataObject
             $date = new Carbon($this->StartDate);
             $date = $date->addDay()->toDateString();
         } else {
-            $date = $this->EndDate ? $this->EndDate : $this->StartDate;
+            $date = $this->EndDate ?: $this->StartDate;
             if ($this->EndTime && $this->StartTime) {
                 $time = $this->EndTime;
             } else {
@@ -211,7 +214,8 @@ class CalendarDateTime extends DataObject
                 $icsStart . "-" . $icsEnd,
                 "?title=" . urlencode((string) $this->Title)
             );
-        } elseif ($this->Announcement()) {
+        }
+        if ($this->Announcement()) {
             return Controller::join_links(
                 $this->Calendar()->Link(),
                 "ics",
@@ -319,7 +323,7 @@ class CalendarDateTime extends DataObject
      */
     public function getFormattedAllDay()
     {
-        return $this->AllDay == 1 ? _t(__CLASS__.'.YES', 'Yes') : _t(__CLASS__.'.NO', 'No');
+        return $this->AllDay == 1 ? _t(self::class.'.YES', 'Yes') : _t(self::class.'.NO', 'No');
     }
 
     /**
@@ -346,14 +350,15 @@ class CalendarDateTime extends DataObject
         if (!$this->StartDate) {
             return [];
         }
-        $start = new \DateTime($this->StartDate);
-        $end = new \DateTime($this->EndDate ?: $this->StartDate);
+        $start = new DateTime($this->StartDate);
+        $end = new DateTime($this->EndDate ?: $this->StartDate);
         $end = $end->getTimestamp();
+
         $dates = [];
         $max = 3660;
         do {
             $dates[] = $start->format('Y-m-d');
-            $start->add(new \DateInterval('P1D'));
+            $start->add(new DateInterval('P1D'));
         } while ($start->getTimestamp() <= $end && --$max > 0);
 
         return $dates;

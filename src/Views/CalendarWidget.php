@@ -62,7 +62,7 @@ class CalendarWidget extends ModelData
         }
         Requirements::javascript("sunnysideup/silverstripe-event-calendar:client/dist/js/calendar_widget.js");
 
-        $localeFile = _t(__CLASS__.'.DATEJSFILE', 'sunnysideup/silverstripe-event-calendar:client/dist/js/lang/calendar_en.js');
+        $localeFile = _t(self::class.'.DATEJSFILE', 'sunnysideup/silverstripe-event-calendar:client/dist/js/lang/calendar_en.js');
         Requirements::javascript($localeFile);
 
         Requirements::javascript("sunnysideup/silverstripe-event-calendar:client/dist/js/calendar_widget_init.js");

@@ -48,7 +48,7 @@ class Region extends DataObject
     {
         if (self::$upcoming_events === null) {
             $calendar = self::getCalendar();
-            if (! $calendar) {
+            if (!$calendar instanceof Calendar) {
                 return false;
             }
             self::$upcoming_events = $calendar->UpcomingEvents(9999);
@@ -64,7 +64,7 @@ class Region extends DataObject
     public function Link()
     {
         $calendar = self::getCalendar();
-        if (! $calendar) {
+        if (!$calendar instanceof Calendar) {
             return '';
         }
         return $calendar->Link('region/' . rawurlencode((string) $this->Title));
