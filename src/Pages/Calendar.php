@@ -10,7 +10,6 @@
 
 namespace UncleCheese\EventCalendar\Pages;
 
-use DateTimezone;
 use DateTimeZone;
 use DateTime;
 use Carbon\Carbon;
